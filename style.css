@@ -67,6 +67,10 @@ body {
     height: 100%;
 }
 
+.created {
+    pointer-events: none;
+}
+
 .created span {
     display: none;
 }
