@@ -9,23 +9,17 @@
 </head>
 
 <body>
-  <div class="container">
-    <h1>Image to Map Generator</h1>
-
-    <!-- Custom File Input -->
-    <label for="imageInput" class="file-input-label">
-      <span>Upload Image</span>
+  <div class="container ">
+    <label for="imageInput">
+      <div class="game" id="gameContainer">
+        <span> Select Image
+        </span>
+      </div>
     </label>
-    <input type="file" id="imageInput" accept="image/*" />
-
-    <!-- Processed Image Preview -->
-    <div class="image-preview" id="imagePreview"></div>
-
-    <!-- Map Preview -->
-    <div class="map-preview" id="mapPreview"></div>
+    <input hidden type="file" id="imageInput" accept="image/*" />
   </div>
 
-  <script src="src/main.ts"></script>
+  <script type="module" src="src/main.ts"></script>
 </body>
 
 </html>

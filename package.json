@@ -9,7 +9,12 @@
     "preview": "vite preview"
   },
   "devDependencies": {
+    "@types/matter-js": "^0.19.8",
     "typescript": "~5.7.2",
     "vite": "^6.1.0"
+  },
+  "dependencies": {
+    "matter-js": "^0.20.0",
+    "phaser": "^3.87.0"
   }
 }
