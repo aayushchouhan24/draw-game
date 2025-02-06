@@ -324,13 +324,13 @@ class GameScene extends Phaser.Scene {
         // For Matter, we adjust the body velocity using Matter.Body.setVelocity.
         // Note: The Matter body is available via this.player.body.
         const setVelocity = (key: string, velocityX: number) => {
-            this.input.keyboard.on(`keydown-${key}`, () => {
+            this.input.keyboard?.on(`keydown-${key}`, () => {
                 if (this.player && this.player.body) {
                     const current = (this.player.body as MatterJS.BodyType).velocity;
                     this.matter.body.setVelocity(this.player.body as MatterJS.BodyType, { x: velocityX, y: current.y });
                 }
             });
-            this.input.keyboard.on(`keyup-${key}`, () => {
+            this.input.keyboard?.on(`keyup-${key}`, () => {
                 if (this.player && this.player.body) {
                     const current = (this.player.body as MatterJS.BodyType).velocity;
                     this.matter.body.setVelocity(this.player.body as MatterJS.BodyType, { x: 0, y: current.y });
@@ -341,7 +341,7 @@ class GameScene extends Phaser.Scene {
         setVelocity("A", -5); // Adjust velocity values as needed.
         setVelocity("D", 5);
 
-        this.input.keyboard.on("keydown-SPACE", () => {
+        this.input.keyboard?.on("keydown-SPACE", () => {
             if (this.player && this.player.body) {
                 // Check if the player is approximately on the ground.
                 // You might use a sensor or check the y-velocity.
@@ -376,7 +376,7 @@ function createGame(mapData: MapData, bgCanvas: HTMLCanvasElement): void {
         physics: {
             default: "matter",
             matter: {
-                gravity: { y: 1 },
+                gravity: { x: 0, y: 1 },
                 debug: true
             }
         },
