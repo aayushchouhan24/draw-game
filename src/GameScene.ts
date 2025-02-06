@@ -1,4 +1,5 @@
 import { MapData } from "./types";
+import Phaser from "phaser";
 
 export class GameScene extends Phaser.Scene {
     private mapData!: MapData;
@@ -10,6 +11,8 @@ export class GameScene extends Phaser.Scene {
         right: Phaser.Input.Keyboard.Key;
         jump: Phaser.Input.Keyboard.Key;
     };
+
+    private gameEnded: boolean = false;
 
     constructor() {
         super("GameScene");
@@ -42,9 +45,9 @@ export class GameScene extends Phaser.Scene {
     }
 
     update(): void {
-        if (!this.player || !this.player.body) return;
-        const moveSpeed = 160;
+        if (this.gameEnded || !this.player || !this.player.body) return;
 
+        const moveSpeed = 160;
         if (this.keys.left.isDown && !this.player.body.blocked.left && !this.player.body.touching.left) {
             this.player.body.setVelocityX(-moveSpeed);
         } else if (this.keys.right.isDown && !this.player.body.blocked.right && !this.player.body.touching.right) {
@@ -218,13 +221,55 @@ export class GameScene extends Phaser.Scene {
         return result;
     }
 
+    private showEndScreen(message: string): void {
+        this.physics.pause();
+        this.gameEnded = true;
+
+        this.add.rectangle(0, 0, this.cameras.main.width, this.cameras.main.height, 0x000000, 0.7).setOrigin(0, 0);
+
+        this.add.text(
+            this.cameras.main.width / 2,
+            this.cameras.main.height / 2 - 50,
+            message,
+            {
+                fontSize: "48px",
+                fontFamily: "Arial",
+                color: "#ffffff",
+                stroke: "#000000",
+                strokeThickness: 4
+            }
+        ).setOrigin(0.5);
+
+        const restartText = this.add.text(
+            this.cameras.main.width / 2,
+            this.cameras.main.height / 2 + 50,
+            "Click to Restart",
+            {
+                fontSize: "32px",
+                fontFamily: "Arial",
+                color: "#ffffff",
+                stroke: "#000000",
+                strokeThickness: 2
+            }
+        ).setOrigin(0.5);
+
+        restartText.setInteractive({ useHandCursor: true });
+        restartText.on("pointerdown", () => {
+            this.time.delayedCall(100, () => {
+                this.scene.restart();
+                this.gameEnded = false;
+            });
+
+        });
+    }
+
     private gameOver = (): void => {
-        console.log("Game Over!");
-        this.scene.restart();
+        if (this.gameEnded) return;
+        this.showEndScreen("Game Over!");
     };
 
     private winGame = (): void => {
-        console.log("You Win!");
-        this.scene.restart();
+        if (this.gameEnded) return;
+        this.showEndScreen("You Win!");
     };
 }
