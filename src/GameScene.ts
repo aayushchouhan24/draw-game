@@ -60,7 +60,9 @@ export class GameScene extends Phaser.Scene {
             Phaser.Input.Keyboard.JustDown(this.keys.jump) &&
             (this.player.body.blocked.down || this.player.body.touching.down)
         ) {
-            this.player.body.setVelocityY(-300);
+            let multiplier = this.player.height <= 10 ? 6 : this.player.height >= 100 ? 2 : 6 + (2 - 6) * ((this.player.height - 10) / (100 - 10));
+            const jumpVelocity = Math.sqrt(2 * this.physics.world.gravity.y * this.player.height * multiplier);
+            this.player.body.setVelocityY(-jumpVelocity);
         }
     }
 
