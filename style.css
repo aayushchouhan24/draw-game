@@ -3,75 +3,396 @@
     padding: 0;
     box-sizing: border-box;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
 body {
-    background-color: #121212;
     display: flex;
     justify-content: center;
     align-items: center;
     min-height: 100vh;
+    background-color: #121212;
 }
 
-.container {
-    background-color: #1e1e1e;
+main {
+    display: flex;
+    gap: 100px;
+
+    position: relative;
+    overflow: hidden;
+
+    width: 100%;
+    height: 100%;
+    max-width: 90vh;
+    aspect-ratio: 1 / 1;
+
     padding: 40px;
+    text-align: center;
+
+    background-color: #1e1e1e;
+    border: 1px solid #333;
     border-radius: 16px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-    text-align: center;
     transition: all 0.3s ease-in-out;
-    border: 1px solid #333;
-    aspect-ratio: 1 / 1;
-    height: 90vh;
-
 }
 
-.container:hover {
+main:hover {
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
 }
 
-.container label {
-    height: 100%;
+.container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
     width: 100%;
+    height: 100%;
+}
+
+.game {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+
+    position: relative;
+    overflow: hidden;
+
+    width: 300px;
+    height: 300px;
+
+    background-color: #2C2C2C;
+    border: 2px solid #444;
+    border-radius: 12px;
+    text-align: center;
+    transition: all 0.3s ease-in-out;
+}
+
+.game:hover,
+.btn:hover {
+    border-color: #FFD700;
+}
+
+.btn {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-}
 
-.game {
-    background-color: #2C2C2C;
-    border-radius: 12px;
-    overflow: hidden;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    width: 80%;
+    height: 40px;
+
     border: 2px solid #444;
-    position: relative;
-    width: 300px;
-    height: 300px;
-    transition: all 0.3s ease-in-out;
+    border-radius: 6px;
+    background: #333;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.2);
+
+    font-size: 16px;
     font-weight: 700;
-    font-size: 24px;
     color: #808080;
+
+    transition: all 0.3s ease-in-out;
 }
 
-.game:hover {
-    border-color: #FFD700;
+.btn:hover {
     color: #FFD700;
-
-}
-
-.created .game,
-img {
-    width: 100%;
-    height: 100%;
 }
 
 .created {
     pointer-events: none;
 }
 
+.created .game,
+.created img {
+    width: 100%;
+    height: 100%;
+}
+
 .created span {
     display: none;
+}
+
+canvas {
+    width: 100%;
+}
+
+.modal-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+
+    width: 100%;
+    height: 100%;
+    padding: 20px;
+    gap: 10px;
+
+    text-align: center;
+    background-color: #1e1e1e;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.modal-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.img-container {
+    height: calc(100% - 10px);
+}
+
+.img-container img {
+    display: block;
+    max-width: 100%;
+    height: 100%;
+}
+
+main.camera #cameraModal,
+main.crop #cropModal,
+main.config #configModal {
+    order: -1;
+}
+
+.configForm {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+
+    position: relative;
+    overflow: hidden;
+
+    background-color: #2C2C2C;
+    border: 2px solid #444;
+    border-radius: 12px;
+    text-align: left;
+
+    transition: all 0.3s ease-in-out;
+}
+
+.configForm .form-items {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-evenly;
+
+    width: 100%;
+    height: 100%;
+}
+
+.configForm .inputs {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 80%;
+}
+
+.configForm label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+
+    font-weight: 500;
+    color: #808080;
+}
+
+.configForm img {
+    width: 40%;
+    height: auto;
+
+    background: #f5f5f5;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+}
+
+.configForm input {
+    font-size: 14px;
+    padding: 10px;
+
+    border: none;
+    border-radius: 4px;
+    background: #f0f0f0;
+    outline: none;
+
+    transition: background 0.3s, box-shadow 0.3s;
+}
+
+.configForm input:focus {
+    background: #e8f0fe;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.configForm input[type="range"] {
+    width: 60%;
+    accent-color: #FFD700;
+    cursor: pointer;
+}
+
+.configForm input[type="range"]:focus {
+    box-shadow: none;
+}
+
+.configForm output {
+    width: 20px;
+}
+
+.configForm input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #FFD700;
+    cursor: pointer;
+}
+
+.configForm .btn {
+    flex-shrink: 0;
+}
+
+#decayInput:disabled {
+    background: #e0e0e0;
+    cursor: not-allowed;
+}
+
+
+
+
+@media (max-width: 645px) {
+    .configForm .inputs {
+        gap: 3px;
+        font-size: 12px;
+        width: 100%;
+    }
+
+    .configForm .btn {
+        font-size: 12px;
+        height: 30px;
+        width: 100%;
+    }
+
+    .configForm img {
+        width: 25%;
+    }
+}
+
+
+.share {
+    z-index: 999;
+
+    background: #ffffff50;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    padding: 5px 15px;
+    position: fixed;
+    right: 30px;
+    top: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    gap: 10px;
+}
+
+.share.disabled{
+    position: none;
+    background: #cdcdcd50;
+    border: 2px solid rgba(196, 196, 196, 0.5);
+}
+
+.share span {
+    font-size: 13px;
+    font-weight: 500;
+    color: #ddd;
+}
+
+.share svg {
+    fill: #ddd;
+}
+
+.share:hover {
+    border-color: #FFD700;
+
+}
+
+.share:hover svg,
+.share:hover span {
+    fill: #FFD700;
+    color: #FFD700;
+}
+
+.share:active {
+    border-color: #f8df50;
+
+}
+
+.share:active svg,
+.share:active span {
+    fill: #f8df50;
+    color: #f8df50;
+}
+
+
+
+.controls {
+    z-index: 999;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    padding: 5%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+
+.controls .LR {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+
+.controls .jump {
+    width: 60px;
+    height: 60px;
+    background: rgba(255, 255, 255, 0.4);
+    border: 2px solid rgba(255, 255, 255, 1);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+
+.controls .jump {
+    width: 100px;
+    height: 100px;
+}
+
+.controls .left {
+    transform: rotate(180deg);
+}
+
+.controls .left,
+.controls .right {
+    width: 50px;
+    height: 50px;
+}
+
+.controls .ctrlBtn {
+    opacity: .6;
+}
+
+.controls .ctrlBtn:hover {
+    opacity: .8;
+}
+
+
+.hidden {
+    display: none !important;
 }

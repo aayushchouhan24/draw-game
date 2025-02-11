@@ -2,22 +2,96 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Image Processing and Map Generator</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css" />
 </head>
 
 <body>
-  <div class="container ">
-    <label for="imageInput">
-      <div class="game" id="gameContainer">
-        <span> Select Image
-        </span>
-      </div>
-    </label>
-    <input hidden type="file" id="imageInput" accept="image/*" />
+  <img alt="" src="" class="test">
+  <div class="share hidden">
+    <svg width="24" height="24" viewBox="0 0 42 41" fill="#FFD700" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12.41 11.4797C12.85 11.4797 13.22 11.3197 13.49 10.9997L17.56 6.76967L19.56 4.72967L19.45 7.96967V28.46C19.45 28.89 19.61 29.25 19.91 29.55C20.22 29.85 20.58 30 21.01 30C21.44 30 21.8 29.85 22.11 29.55C22.42 29.25 22.57 28.89 22.57 28.46V7.95967L22.48 4.72967L28.5 10.9997C28.79 11.3197 29.15 11.4897 29.58 11.4897C30.01 11.4897 30.33 11.3497 30.61 11.0797C30.89 10.8097 31.02 10.4697 31.02 10.0797C31.02 9.68967 30.86 9.35967 30.56 9.04967L22.13 0.809669C21.95 0.609669 21.76 0.469669 21.58 0.389669C21.22 0.229669 20.79 0.229669 20.42 0.389669C20.24 0.469669 20.06 0.609669 19.88 0.809669L11.43 9.03967C11.14 9.33967 11 9.68967 11 10.0697C11 10.4497 11.13 10.7997 11.4 11.0697C11.66 11.3397 12.01 11.4797 12.42 11.4797H12.41Z" />
+      <path d="M40.02 21.5634C38.83 20.3734 37.03 19.7634 34.69 19.7634H29.32C28.4529 19.7634 27.75 20.4663 27.75 21.3334C27.75 22.2005 28.4529 22.9034 29.32 22.9034H34.62C35.91 22.9034 36.92 23.2534 37.62 23.9434C38.32 24.6334 38.68 25.6634 38.68 27.0234V33.7195C38.68 35.0695 38.32 36.1095 37.62 36.7895C36.92 37.4795 35.91 37.8295 34.62 37.8295H7.2C5.88 37.8295 4.86 37.4795 4.17 36.7895C3.48 36.0995 3.13 35.0695 3.13 33.7095V27.0134C3.13 25.6634 3.48 24.6234 4.17 23.9334C4.86 23.2434 5.88 22.8934 7.2 22.8934H12.53C13.3971 22.8934 14.1 22.1905 14.1 21.3234C14.1 20.4563 13.3971 19.7534 12.53 19.7534H7.13C4.79 19.7534 2.99 20.3534 1.8 21.5434C0.61 22.7334 0 24.5134 0 26.8434V33.8795C0 36.2095 0.61 37.9895 1.8 39.1795C2.99 40.3695 4.79 40.9695 7.13 40.9695H34.69C37.04 40.9695 38.83 40.3595 40.02 39.1595C41.21 37.9595 41.82 36.1795 41.82 33.8895V26.8534C41.82 24.5434 41.21 22.7634 40.02 21.5634Z" />
+    </svg>
+    <span>Export & Share</span>
+
   </div>
+
+  <div class="controls hidden">
+    <div class="LR">
+      <img id="left" alt="" src="/arrow.svg" class="left ctrlBtn"></img>
+      <img id="right" alt="" src="/arrow.svg" class="right ctrlBtn"></img>
+    </div>
+    <div id="jump" class="jump ctrlBtn"></div>
+  </div>
+
+  <main>
+    <div id="homeModal" class="container">
+      <div class="game" id="gameContainer">
+        <div class="btn" id="captureGame">Capture Game</div>
+        <label class="btn" for="imageInput"><span>Select Game Image</span></label>
+        <label class="btn" for="gameInput"><span>Load Game File</span></label>
+        <input hidden type="file" id="imageInput" accept="image/*" />
+        <input hidden type="file" id="gameInput" accept=".sdg" />
+      </div>
+    </div>
+
+    <div id="cameraModal" class="container">
+      <div class="modal-content">
+        <video id="cameraVideo" autoplay></video>
+        <div class="modal-buttons">
+          <div id="shutterButton" class="btn">Capture</div>
+          <div id="closeCamera" class="btn">Close</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="cropModal" class="container">
+      <div class="modal-content">
+        <div class="img-container">
+          <img id="cropImage" src="" alt="Picture">
+        </div>
+        <div class="modal-buttons">
+          <div id="cropButton" class="btn">Crop</div>
+          <div id="resetCrop" class="btn">Reset Crop</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="configModal" class="container">
+      <form id="configForm" class="modal-content configForm">
+        <div class="form-items">
+          <img id="previewImage" src="" alt="Preview" />
+          <div class="inputs">
+            <label>
+              Speed:
+              <input type="range" id="speedInput" min="1" max="30" value="7" oninput="speedValue.value = this.value" />
+              <output id="speedValue">7</output>
+            </label>
+
+            <label>
+              Jump Multiplier:
+              <input type="range" id="jumpInput" min="1" max="30" value="6" oninput="jumpValue.value = this.value" />
+              <output id="jumpValue">6</output>
+            </label>
+
+            <label>Double Jump: <input type="checkbox" id="doubleJumpInput" /></label>
+
+            <label>Multi Jump: <input type="checkbox" id="multiJumpInput" /></label>
+
+            <label>
+              Multi Jump Decay:
+              <input type="range" id="decayInput" min="1" max="3" value="1" step="0.001" disabled oninput="decayValue.value = this.value" />
+              <output id="decayValue">1</output>
+            </label>
+          </div>
+        </div>
+        <button type="submit" id="generateBtn" class="btn">Create Game</button>
+      </form>
+    </div>
+  </main>
 
   <script type="module" src="src/main.ts"></script>
 </body>

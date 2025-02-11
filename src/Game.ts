@@ -1,8 +1,20 @@
 import Phaser from "phaser";
-import { MapData } from "./types";
+import { GameData, MapData } from "./types";
 import { GameScene } from "./GameScene";
+import { createSDGFile, isDesktop } from "./utils";
 
-export function createGame(mapData: MapData, bgCanvas: HTMLCanvasElement): void {
+export function createGame(mapData: MapData, bgCanvas: HTMLCanvasElement, gameData: GameData): void {
+
+    if (isDesktop()) document.querySelector('.controls')!.classList.remove('hidden')
+
+    const share = document.querySelector('.share')
+    share!.classList.remove('hidden')
+
+    share?.addEventListener("click", () => {
+        share.classList.add('disabled')
+        createSDGFile(gameData).then(() => share.classList.remove('disabled'))
+    })
+
     document.querySelector(".container")?.classList.add("created");
 
     const config: Phaser.Types.Core.GameConfig = {
@@ -19,5 +31,5 @@ export function createGame(mapData: MapData, bgCanvas: HTMLCanvasElement): void 
     };
 
     const game = new Phaser.Game(config);
-    game.scene.start("GameScene", { mapData, bgCanvas });
+    game.scene.start("GameScene", { mapData, bgCanvas, gameData });
 }

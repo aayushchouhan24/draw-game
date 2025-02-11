@@ -1,4 +1,4 @@
-import { MapData } from "./types";
+import { GameConfig, MapData } from "./types";
 import Phaser from "phaser";
 
 export class GameScene extends Phaser.Scene {
@@ -11,8 +11,17 @@ export class GameScene extends Phaser.Scene {
         right: Phaser.Input.Keyboard.Key;
         jump: Phaser.Input.Keyboard.Key;
     };
+    private airJumpCount!: number
+    private jumpVelocity!: number
+
+    private config!: GameConfig
 
     private gameEnded: boolean = false;
+
+    private leftPressed: boolean = false;
+    private rightPressed: boolean = false;
+    private jumpPressed: boolean = false;
+
 
     constructor() {
         super("GameScene");
@@ -21,6 +30,8 @@ export class GameScene extends Phaser.Scene {
     init(data: { mapData: MapData; bgCanvas: HTMLCanvasElement }): void {
         this.bgCanvas = data.bgCanvas;
         this.mapData = data.mapData;
+        this.config = data.mapData.gameData.config
+
     }
 
     preload(): void {
@@ -42,28 +53,51 @@ export class GameScene extends Phaser.Scene {
             right: this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.D),
             jump: this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE)
         };
+
+        this.eventListeners()
+
     }
 
     update(): void {
         if (this.gameEnded || !this.player || !this.player.body) return;
 
-        const moveSpeed = 160;
-        if (this.keys.left.isDown && !this.player.body.blocked.left && !this.player.body.touching.left) {
-            this.player.body.setVelocityX(-moveSpeed);
-        } else if (this.keys.right.isDown && !this.player.body.blocked.right && !this.player.body.touching.right) {
-            this.player.body.setVelocityX(moveSpeed);
-        } else {
-            this.player.body.setVelocityX(0);
-        }
+        const moveSpeed = this.player.width * this.config.speed
 
-        if (
-            Phaser.Input.Keyboard.JustDown(this.keys.jump) &&
-            (this.player.body.blocked.down || this.player.body.touching.down)
-        ) {
-            let multiplier = this.player.height <= 10 ? 6 : this.player.height >= 100 ? 2 : 6 + (2 - 6) * ((this.player.height - 10) / (100 - 10));
-            const jumpVelocity = Math.sqrt(2 * this.physics.world.gravity.y * this.player.height * multiplier);
-            this.player.body.setVelocityY(-jumpVelocity);
+        const canMoveLeft = (this.keys.left.isDown || this.leftPressed) && !this.player.body.blocked.left && !this.player.body.touching.left;
+        const canMoveRight = (this.keys.right.isDown || this.rightPressed) && !this.player.body.blocked.right && !this.player.body.touching.right;
+
+        if (canMoveLeft) this.player.body.setVelocityX(-moveSpeed);
+        else if (canMoveRight) this.player.body.setVelocityX(moveSpeed);
+        else this.player.body.setVelocityX(0);
+
+        const isOnGround = this.player.body.blocked.down || this.player.body.touching.down;
+
+        const canDoubleJump = this.config.doubleJump && !isOnGround && this.airJumpCount == 0
+
+        if ((Phaser.Input.Keyboard.JustDown(this.keys.jump) || this.jumpPressed) && (isOnGround || canDoubleJump || this.config.multiJump)) {
+
+            if (isOnGround) {
+                this.airJumpCount = 0
+                this.jumpVelocity = Math.sqrt(this.config.jumpMultiplier * Math.abs(this.physics.world.gravity.y) * this.player.height)
+            }
+            else {
+                this.airJumpCount++
+                this.jumpVelocity /= this.config.multiJumpDecay
+            }
+
+            this.player.body.setVelocityY(-this.jumpVelocity);
         }
+    }
+
+    private eventListeners() {
+        document.getElementById('left')?.addEventListener('touchstart', () => (this.leftPressed = true));
+        document.getElementById('left')?.addEventListener('touchend', () => (this.leftPressed = false));
+
+        document.getElementById('right')?.addEventListener('touchstart', () => (this.rightPressed = true));
+        document.getElementById('right')?.addEventListener('touchend', () => (this.rightPressed = false));
+
+        document.getElementById('jump')?.addEventListener('touchstart', () => (this.jumpPressed = true));
+        document.getElementById('jump')?.addEventListener('touchend', () => (this.jumpPressed = false));
     }
 
     private createMap(mapData: MapData): void {
@@ -133,10 +167,9 @@ export class GameScene extends Phaser.Scene {
             const centerX = playerMinCol * this.tileSize + playerWidth / 2;
             const centerY = playerMinRow * this.tileSize + playerHeight / 2;
 
-            this.player = this.add
-                .rectangle(centerX, centerY, playerWidth, playerHeight, 0x00ff00) as Phaser.GameObjects.Rectangle & {
-                    body: Phaser.Physics.Arcade.Body;
-                };
+            this.player = this.add.rectangle(centerX, centerY, playerWidth, playerHeight, 0x00ff00) as Phaser.GameObjects.Rectangle & {
+                body: Phaser.Physics.Arcade.Body;
+            };
             this.player.setOrigin(0.5, 0.5);
             this.physics.add.existing(this.player);
             this.player.body.setCollideWorldBounds(true);
@@ -179,18 +212,18 @@ export class GameScene extends Phaser.Scene {
                         const col = current % gridWidth;
                         const row = Math.floor(current / gridWidth);
 
-                        if (col > 0 && !visited[current - 1] && mapData.cellData[current - 1] === 4) {
+                        if (col > 0 && !visited[current - 1] && mapData.cellData[current - 1] === 4)
                             stack.push(current - 1);
-                        }
-                        if (col < gridWidth - 1 && !visited[current + 1] && mapData.cellData[current + 1] === 4) {
+
+                        if (col < gridWidth - 1 && !visited[current + 1] && mapData.cellData[current + 1] === 4)
                             stack.push(current + 1);
-                        }
-                        if (row > 0 && !visited[current - gridWidth] && mapData.cellData[current - gridWidth] === 4) {
+
+                        if (row > 0 && !visited[current - gridWidth] && mapData.cellData[current - gridWidth] === 4)
                             stack.push(current - gridWidth);
-                        }
-                        if (row < gridHeight - 1 && !visited[current + gridWidth] && mapData.cellData[current + gridWidth] === 4) {
+
+                        if (row < gridHeight - 1 && !visited[current + gridWidth] && mapData.cellData[current + gridWidth] === 4)
                             stack.push(current + gridWidth);
-                        }
+
                     }
                 }
                 if (region.length > 0) regions.push(region);

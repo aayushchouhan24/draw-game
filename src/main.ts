@@ -1,3 +1,5 @@
-import { ImageProcessor } from "./ImageProcessor";
+import { GameInput } from "./GameInput";
 
-document.addEventListener("DOMContentLoaded", () => new ImageProcessor());
+document.addEventListener("DOMContentLoaded", () => {
+    new GameInput();
+});
