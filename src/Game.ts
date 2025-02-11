@@ -5,7 +5,7 @@ import { createSDGFile, isDesktop } from "./utils";
 
 export function createGame(mapData: MapData, bgCanvas: HTMLCanvasElement, gameData: GameData): void {
 
-    if (isDesktop()) document.querySelector('.controls')!.classList.remove('hidden')
+    if (!isDesktop()) document.querySelector('.controls')!.classList.remove('hidden')
 
     const share = document.querySelector('.share')
     share!.classList.remove('hidden')
