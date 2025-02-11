@@ -141,7 +141,8 @@ canvas {
     gap: 10px;
 }
 
-.img-container {
+.img-container,
+.cameraVideo {
     height: calc(100% - 10px);
 }
 
@@ -297,7 +298,7 @@ main.config #configModal {
     gap: 10px;
 }
 
-.share.disabled{
+.share.disabled {
     position: none;
     background: #cdcdcd50;
     border: 2px solid rgba(196, 196, 196, 0.5);
