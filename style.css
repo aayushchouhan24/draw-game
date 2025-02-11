@@ -355,7 +355,6 @@ main.config #configModal {
 .controls .LR {
     display: flex;
     align-items: center;
-    gap: 15px;
 }
 
 
@@ -365,7 +364,6 @@ main.config #configModal {
     background: rgba(255, 255, 255, 0.4);
     border: 2px solid rgba(255, 255, 255, 1);
     border-radius: 50%;
-    cursor: pointer;
     transition: 0.2s;
 }
 
@@ -375,9 +373,6 @@ main.config #configModal {
     height: 100px;
 }
 
-.controls .left {
-    transform: rotate(180deg);
-}
 
 .controls .left,
 .controls .right {
@@ -389,7 +384,7 @@ main.config #configModal {
     opacity: .6;
 }
 
-.controls .ctrlBtn:hover {
+.controls .ctrlBtn:active {
     opacity: .8;
 }
 
