@@ -68,5 +68,6 @@ export async function extractSDGFile(file: File): Promise<GameData> {
 
 
 export function isDesktop() {
-    return !/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+   // return !/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+return true;
 }
